@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata;
@@ -8,7 +8,7 @@ using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext
 
 namespace BitCollageTask.Model
 {
-    internal class Employee
+    public class Employee
     {
         public int EmployeeId { get; set; }
         public string FirstName { get; set; } = string.Empty;
@@ -19,6 +19,7 @@ namespace BitCollageTask.Model
         public decimal Salary { get; set; }
         public DateTime JoiningDate { get; set; }
         public string Status { get; set; } = string.Empty;
+        public bool IsDeleted { get; set; } = false;
 
         public int DepartmentId { get; set; }
         public int DesignationId { get; set; }
