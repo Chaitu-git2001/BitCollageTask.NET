@@ -23,6 +23,7 @@ namespace BitCollageTask.DTOs
 
         public DateTime JoiningDate { get; set; } = DateTime.UtcNow;
         public string Status { get; set; } = "Active";
+        public string EmployeeType { get; set; } = "Full-Time";
 
         [Required]
         public int DepartmentId { get; set; }

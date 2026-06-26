@@ -1,6 +1,5 @@
 using BitCollageTask.Model;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+
 
 namespace BitCollageTask.Repositories.Interfaces
 {
