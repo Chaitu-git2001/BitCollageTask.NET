@@ -111,6 +111,60 @@ namespace BitCollageTask
         }
 
         [TestMethod]
+        public async Task Test_DatabaseSeedingCounts_Success()
+        {
+            using var context = GetInMemoryContext("SeedingTest");
+            var config = GetMockConfiguration();
+            var authService = new AuthService(context, config);
+            var authController = new AuthController(authService);
+
+            // Seed database
+            await authController.Seed();
+
+            // Verify departments count
+            var departments = await context.Departments.ToListAsync();
+            Assert.AreEqual(5, departments.Count);
+
+            var itDept = departments.FirstOrDefault(d => d.DepartmentName == "IT");
+            var hrDept = departments.FirstOrDefault(d => d.DepartmentName == "HR");
+            var financeDept = departments.FirstOrDefault(d => d.DepartmentName == "Finance");
+            var salesDept = departments.FirstOrDefault(d => d.DepartmentName == "Sales");
+            var marketingDept = departments.FirstOrDefault(d => d.DepartmentName == "Marketing");
+
+            Assert.IsNotNull(itDept);
+            Assert.IsNotNull(hrDept);
+            Assert.IsNotNull(financeDept);
+            Assert.IsNotNull(salesDept);
+            Assert.IsNotNull(marketingDept);
+
+            // Verify employee counts (including system admin who is in IT)
+            var totalEmployees = await context.Employees.ToListAsync();
+            Assert.AreEqual(21, totalEmployees.Count);
+
+            var itEmployees = totalEmployees.Where(e => e.DepartmentId == itDept.DepartmentId).ToList();
+            var hrEmployees = totalEmployees.Where(e => e.DepartmentId == hrDept.DepartmentId).ToList();
+            var financeEmployees = totalEmployees.Where(e => e.DepartmentId == financeDept.DepartmentId).ToList();
+            var salesEmployees = totalEmployees.Where(e => e.DepartmentId == salesDept.DepartmentId).ToList();
+            var marketingEmployees = totalEmployees.Where(e => e.DepartmentId == marketingDept.DepartmentId).ToList();
+
+            Assert.AreEqual(6, itEmployees.Count); // 5 seeded + 1 admin
+            Assert.AreEqual(3, hrEmployees.Count); // 3 seeded
+            Assert.AreEqual(4, financeEmployees.Count); // 4 seeded
+            Assert.AreEqual(5, salesEmployees.Count); // 5 seeded
+            Assert.AreEqual(3, marketingEmployees.Count); // 3 seeded
+
+            // Verify employee types distribution
+            var fullTimeCount = totalEmployees.Count(e => e.EmployeeType == "Full-Time");
+            var partTimeCount = totalEmployees.Count(e => e.EmployeeType == "Part-Time");
+            var contractorCount = totalEmployees.Count(e => e.EmployeeType == "Contractor");
+
+            // admin is Full-Time + 10 seeded Full-Time = 11 Full-Time
+            Assert.AreEqual(11, fullTimeCount);
+            Assert.AreEqual(5, partTimeCount);
+            Assert.AreEqual(5, contractorCount);
+        }
+
+        [TestMethod]
         public async Task Test_EmployeeCRUD_WithSoftDeleteAndSearch()
         {
             using var context = GetInMemoryContext("EmployeeCRUDTest");

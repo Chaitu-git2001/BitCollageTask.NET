@@ -17,6 +17,7 @@ namespace BitCollageTask.DTOs
         public string DepartmentName { get; set; } = string.Empty;
         public int DesignationId { get; set; }
         public string DesignationName { get; set; } = string.Empty;
+        public string EmployeeType { get; set; } = string.Empty;
         public bool IsDeleted { get; set; }
     }
 }

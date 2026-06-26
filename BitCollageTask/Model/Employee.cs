@@ -19,6 +19,7 @@ namespace BitCollageTask.Model
         public decimal Salary { get; set; }
         public DateTime JoiningDate { get; set; }
         public string Status { get; set; } = string.Empty;
+        public string EmployeeType { get; set; } = "Full-Time";
         public bool IsDeleted { get; set; } = false;
 
         public int DepartmentId { get; set; }

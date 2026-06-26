@@ -49,7 +49,6 @@ namespace BitCollageTask.Services.Implementations
                 return (false, "Designation not found.", 0);
             }
 
-            // Create Employee first
             var employee = new Employee
             {
                 FirstName = dto.FirstName,
@@ -60,6 +59,7 @@ namespace BitCollageTask.Services.Implementations
                 Salary = dto.Salary,
                 JoiningDate = DateTime.UtcNow,
                 Status = "Active",
+                EmployeeType = dto.EmployeeType,
                 DepartmentId = dto.DepartmentId,
                 DesignationId = dto.DesignationId
             };
@@ -149,7 +149,26 @@ namespace BitCollageTask.Services.Implementations
 
             if (!await _context.Departments.AnyAsync())
             {
-                _context.Departments.Add(new Department { DepartmentName = "IT" });
+                _context.Departments.AddRange(
+                    new Department { DepartmentName = "IT" },
+                    new Department { DepartmentName = "HR" },
+                    new Department { DepartmentName = "Finance" },
+                    new Department { DepartmentName = "Sales" },
+                    new Department { DepartmentName = "Marketing" }
+                );
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                var existingDepts = await _context.Departments.Select(d => d.DepartmentName).ToListAsync();
+                var extraDepts = new[] { "HR", "Finance", "Sales", "Marketing" };
+                foreach (var deptName in extraDepts)
+                {
+                    if (!existingDepts.Contains(deptName))
+                    {
+                        _context.Departments.Add(new Department { DepartmentName = deptName });
+                    }
+                }
                 await _context.SaveChangesAsync();
             }
 
@@ -157,8 +176,8 @@ namespace BitCollageTask.Services.Implementations
             if (!await _context.Users.AnyAsync(u => u.Username == "admin"))
             {
                 var adminRole = await _context.Roles.FirstAsync(r => r.RoleName == "Admin");
-                var itDept = await _context.Departments.FirstAsync();
-                var pmDesig = await _context.Designations.FirstAsync();
+                var itDept = await _context.Departments.FirstAsync(d => d.DepartmentName == "IT");
+                var pmDesig = await _context.Designations.FirstAsync(d => d.DesignationName == "Software Engineer");
 
                 var employee = new Employee
                 {
@@ -183,6 +202,77 @@ namespace BitCollageTask.Services.Implementations
                 };
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
+            }
+
+            // Seed 20 extra employees across the 5 departments with all types of employees
+            if (await _context.Employees.CountAsync() < 10)
+            {
+                var departments = await _context.Departments.ToDictionaryAsync(d => d.DepartmentName, d => d.DepartmentId);
+                var roles = await _context.Roles.ToDictionaryAsync(r => r.RoleName, r => r.RoleId);
+                var designations = await _context.Designations.ToDictionaryAsync(d => d.DesignationName, d => d.DesignationId);
+
+                var seedData = new[]
+                {
+                    // Department 1 (IT) - 5 Employees
+                    new { Username = "alicesmith", FirstName = "Alice", LastName = "Smith", Email = "alice.smith@company.com", Phone = "123-456-7891", Address = "123 IT Lane", Salary = 95000m, Dept = "IT", Role = "Manager", Desig = "Project Manager", Type = "Full-Time" },
+                    new { Username = "bobjones", FirstName = "Bob", LastName = "Jones", Email = "bob.jones@company.com", Phone = "123-456-7892", Address = "456 IT Lane", Salary = 65000m, Dept = "IT", Role = "Employee", Desig = "Software Engineer", Type = "Part-Time" },
+                    new { Username = "charliebrown", FirstName = "Charlie", LastName = "Brown", Email = "charlie.brown@company.com", Phone = "123-456-7893", Address = "789 IT Lane", Salary = 85000m, Dept = "IT", Role = "Employee", Desig = "Senior Software Engineer", Type = "Contractor" },
+                    new { Username = "oscarwilde", FirstName = "Oscar", LastName = "Wilde", Email = "oscar.wilde@company.com", Phone = "123-456-7905", Address = "333 IT Lane", Salary = 64000m, Dept = "IT", Role = "Employee", Desig = "Software Engineer", Type = "Full-Time" },
+                    new { Username = "tonystark", FirstName = "Tony", LastName = "Stark", Email = "tony.stark@company.com", Phone = "123-456-7910", Address = "888 IT Lane", Salary = 150000m, Dept = "IT", Role = "Employee", Desig = "Senior Software Engineer", Type = "Full-Time" },
+
+                    // Department 2 (HR) - 3 Employees
+                    new { Username = "dianaprince", FirstName = "Diana", LastName = "Prince", Email = "diana.prince@company.com", Phone = "123-456-7894", Address = "101 HR Blvd", Salary = 70000m, Dept = "HR", Role = "HR", Desig = "HR Specialist", Type = "Full-Time" },
+                    new { Username = "evanwright", FirstName = "Evan", LastName = "Wright", Email = "evan.wright@company.com", Phone = "123-456-7895", Address = "202 HR Blvd", Salary = 72000m, Dept = "HR", Role = "HR", Desig = "HR Specialist", Type = "Part-Time" },
+                    new { Username = "rachelgreen", FirstName = "Rachel", LastName = "Green", Email = "rachel.green@company.com", Phone = "123-456-7908", Address = "666 HR Blvd", Salary = 71000m, Dept = "HR", Role = "HR", Desig = "HR Specialist", Type = "Contractor" },
+
+                    // Department 3 (Finance) - 4 Employees
+                    new { Username = "fionagallagher", FirstName = "Fiona", LastName = "Gallagher", Email = "fiona.gallagher@company.com", Phone = "123-456-7896", Address = "303 Finance St", Salary = 90000m, Dept = "Finance", Role = "Manager", Desig = "Project Manager", Type = "Full-Time" },
+                    new { Username = "georgeclark", FirstName = "George", LastName = "Clark", Email = "george.clark@company.com", Phone = "123-456-7897", Address = "404 Finance St", Salary = 88000m, Dept = "Finance", Role = "Employee", Desig = "Senior Software Engineer", Type = "Contractor" },
+                    new { Username = "hannahabbott", FirstName = "Hannah", LastName = "Abbott", Email = "hannah.abbott@company.com", Phone = "123-456-7898", Address = "505 Finance St", Salary = 60000m, Dept = "Finance", Role = "Employee", Desig = "Software Engineer", Type = "Part-Time" },
+                    new { Username = "quincyjones", FirstName = "Quincy", LastName = "Jones", Email = "quincy.jones@company.com", Phone = "123-456-7907", Address = "555 Finance St", Salary = 61000m, Dept = "Finance", Role = "Employee", Desig = "Software Engineer", Type = "Full-Time" },
+
+                    // Department 4 (Sales) - 5 Employees
+                    new { Username = "ianmalcolm", FirstName = "Ian", LastName = "Malcolm", Email = "ian.malcolm@company.com", Phone = "123-456-7899", Address = "606 Sales Rd", Salary = 80000m, Dept = "Sales", Role = "Manager", Desig = "Project Manager", Type = "Full-Time" },
+                    new { Username = "juliaroberts", FirstName = "Julia", LastName = "Roberts", Email = "julia.roberts@company.com", Phone = "123-456-7900", Address = "707 Sales Rd", Salary = 55000m, Dept = "Sales", Role = "Employee", Desig = "Software Engineer", Type = "Part-Time" },
+                    new { Username = "kevinbacon", FirstName = "Kevin", LastName = "Bacon", Email = "kevin.bacon@company.com", Phone = "123-456-7901", Address = "808 Sales Rd", Salary = 58000m, Dept = "Sales", Role = "Employee", Desig = "Software Engineer", Type = "Contractor" },
+                    new { Username = "pennyh", FirstName = "Penny", LastName = "Hofstadter", Email = "penny.h@company.com", Phone = "123-456-7906", Address = "444 Sales Rd", Salary = 57000m, Dept = "Sales", Role = "Employee", Desig = "Software Engineer", Type = "Full-Time" },
+                    new { Username = "steverogers", FirstName = "Steve", LastName = "Rogers", Email = "steve.rogers@company.com", Phone = "123-456-7909", Address = "777 Sales Rd", Salary = 87000m, Dept = "Sales", Role = "Employee", Desig = "Senior Software Engineer", Type = "Full-Time" },
+
+                    // Department 5 (Marketing) - 3 Employees
+                    new { Username = "lauracroft", FirstName = "Laura", LastName = "Croft", Email = "laura.croft@company.com", Phone = "123-456-7902", Address = "909 Marketing Ave", Salary = 85000m, Dept = "Marketing", Role = "Manager", Desig = "Project Manager", Type = "Full-Time" },
+                    new { Username = "miketyson", FirstName = "Mike", LastName = "Tyson", Email = "mike.tyson@company.com", Phone = "123-456-7903", Address = "111 Marketing Ave", Salary = 62000m, Dept = "Marketing", Role = "Employee", Desig = "Software Engineer", Type = "Part-Time" },
+                    new { Username = "ninasimone", FirstName = "Nina", LastName = "Simone", Email = "nina.simone@company.com", Phone = "123-456-7904", Address = "222 Marketing Ave", Salary = 80000m, Dept = "Marketing", Role = "Employee", Desig = "Senior Software Engineer", Type = "Contractor" }
+                };
+
+                foreach (var item in seedData)
+                {
+                    var employee = new Employee
+                    {
+                        FirstName = item.FirstName,
+                        LastName = item.LastName,
+                        Email = item.Email,
+                        Phone = item.Phone,
+                        Address = item.Address,
+                        Salary = item.Salary,
+                        Status = "Active",
+                        EmployeeType = item.Type,
+                        JoiningDate = DateTime.UtcNow.AddDays(-new Random().Next(30, 365)),
+                        DepartmentId = departments[item.Dept],
+                        DesignationId = designations[item.Desig]
+                    };
+                    _context.Employees.Add(employee);
+                    await _context.SaveChangesAsync();
+
+                    var user = new User
+                    {
+                        Username = item.Username,
+                        PasswordHash = PasswordHasher.Hash("Password123!"),
+                        RoleId = roles[item.Role],
+                        EmployeeId = employee.EmployeeId
+                    };
+                    _context.Users.Add(user);
+                    await _context.SaveChangesAsync();
+                }
             }
         }
 

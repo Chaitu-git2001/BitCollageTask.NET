@@ -34,5 +34,6 @@ namespace BitCollageTask.DTOs
 
         [Required]
         public string RoleName { get; set; } = "Employee";
+        public string EmployeeType { get; set; } = "Full-Time";
     }
 }

@@ -85,6 +85,7 @@ namespace BitCollageTask.Services.Implementations
                     DepartmentName = e.Department.DepartmentName,
                     DesignationId = e.DesignationId,
                     DesignationName = e.Designation.DesignationName,
+                    EmployeeType = e.EmployeeType,
                     IsDeleted = e.IsDeleted
                 })
                 .ToListAsync();
@@ -112,6 +113,7 @@ namespace BitCollageTask.Services.Implementations
                 DepartmentName = e.Department.DepartmentName,
                 DesignationId = e.DesignationId,
                 DesignationName = e.Designation.DesignationName,
+                EmployeeType = e.EmployeeType,
                 IsDeleted = e.IsDeleted
             };
         }
@@ -134,6 +136,7 @@ namespace BitCollageTask.Services.Implementations
                 Salary = dto.Salary,
                 JoiningDate = dto.JoiningDate,
                 Status = dto.Status,
+                EmployeeType = dto.EmployeeType,
                 DepartmentId = dto.DepartmentId,
                 DesignationId = dto.DesignationId
             };
@@ -163,6 +166,7 @@ namespace BitCollageTask.Services.Implementations
             employee.Salary = dto.Salary;
             employee.JoiningDate = dto.JoiningDate;
             employee.Status = dto.Status;
+            employee.EmployeeType = dto.EmployeeType;
             employee.DepartmentId = dto.DepartmentId;
             employee.DesignationId = dto.DesignationId;
 
